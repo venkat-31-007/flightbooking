@@ -28,9 +28,7 @@ public class Inquiry {
 	private List<Passenger> passengers;
 	@Column(nullable = false)
 	@Enumerated(EnumType.STRING)
-	private BookingOption bookingOptions;
-	@Column(nullable = false, length = 1000)
-	private String passengerDetails;
+	private BookingOption bookingType;
 	@Column(nullable = false)
 	private String contactNumber;
 	@Column(nullable = false)
@@ -38,36 +36,44 @@ public class Inquiry {
 	private String preferredContactTime;
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
-	private InquiryStatus status;
+	private InquiryStatus status=InquiryStatus.PENDING;
 	@Column(nullable = false)
 	private LocalDate departureDate;
 	private LocalDate returnDate;
+	private int passengerCount;
+	private Instant createdAt=Instant.now();
 	
+	public void addPassenger(Passenger p) {
+		passengers.add(p);
+		p.setInquiry(this);
+	}
+	public void removePassenger(Passenger p) {
+		passengers.remove(p);
+		p.setInquiry(null);
+	}
 
 	public Inquiry() {
 		super();
 	}
 
-	
-
-	public Inquiry(Long inquiryId, User user, Flight flight, List<Passenger> passengers, BookingOption bookingOptions,
-			String passengerDetails, String contactNumber, String email, String preferredContactTime,
-			InquiryStatus status, LocalDate departureDate, LocalDate returnDate) {
+	public Inquiry(Long inquiryId, User user, Flight flight, List<Passenger> passengers, BookingOption bookingType,
+			String contactNumber, String email, String preferredContactTime, InquiryStatus status,
+			LocalDate departureDate, LocalDate returnDate, int passengerCount,Instant createdAt) {
 		super();
 		this.inquiryId = inquiryId;
 		this.user = user;
 		this.flight = flight;
 		this.passengers = passengers;
-		this.bookingOptions = bookingOptions;
-		this.passengerDetails = passengerDetails;
+		this.bookingType = bookingType;
 		this.contactNumber = contactNumber;
 		this.email = email;
 		this.preferredContactTime = preferredContactTime;
 		this.status = status;
 		this.departureDate = departureDate;
 		this.returnDate = returnDate;
+		this.passengerCount = passengerCount;
+		this.createdAt=createdAt;
 	}
-
 	public Long getInquiryId() {
 		return inquiryId;
 	}
@@ -75,93 +81,78 @@ public class Inquiry {
 	public void setInquiryId(Long inquiryId) {
 		this.inquiryId = inquiryId;
 	}
-
 	public User getUser() {
 		return user;
 	}
-
 	public void setUser(User user) {
 		this.user = user;
 	}
-
 	public Flight getFlight() {
 		return flight;
 	}
-
 	public void setFlight(Flight flight) {
 		this.flight = flight;
 	}
-
-	public BookingOption getBookingOptions() {
-		return bookingOptions;
-	}
-
-	public void setBookingOptions(BookingOption bookingOptions) {
-		this.bookingOptions = bookingOptions;
-	}
-
-	public String getPassengerDetails() {
-		return passengerDetails;
-	}
-
-	public void setPassengerDetails(String passengerDetails) {
-		this.passengerDetails = passengerDetails;
-	}
-
-	public String getContactNumber() {
-		return contactNumber;
-	}
-
-	public void setContactNumber(String contactNumber) {
-		this.contactNumber = contactNumber;
-	}
-
 	public List<Passenger> getPassengers() {
 		return passengers;
 	}
-
 	public void setPassengers(List<Passenger> passengers) {
 		this.passengers = passengers;
 	}
-
+	public BookingOption getBookingType() {
+		return bookingType;
+	}
+	public void setBookingType(BookingOption bookingType) {
+		this.bookingType = bookingType;
+	}
+	public String getContactNumber() {
+		return contactNumber;
+	}
+	public void setContactNumber(String contactNumber) {
+		this.contactNumber = contactNumber;
+	}
 	public String getEmail() {
 		return email;
 	}
-
 	public void setEmail(String email) {
 		this.email = email;
 	}
-
 	public String getPreferredContactTime() {
 		return preferredContactTime;
 	}
-
 	public void setPreferredContactTime(String preferredContactTime) {
 		this.preferredContactTime = preferredContactTime;
 	}
-
 	public InquiryStatus getStatus() {
 		return status;
 	}
-
 	public void setStatus(InquiryStatus status) {
 		this.status = status;
 	}
-
 	public LocalDate getDepartureDate() {
 		return departureDate;
 	}
-
 	public void setDepartureDate(LocalDate departureDate) {
 		this.departureDate = departureDate;
 	}
-
 	public LocalDate getReturnDate() {
 		return returnDate;
 	}
-
 	public void setReturnDate(LocalDate returnDate) {
 		this.returnDate = returnDate;
 	}
+	public int getPassengerCount() {
+		return passengerCount;
+	}
+	public void setPassengerCount(int passengerCount) {
+		this.passengerCount = passengerCount;
+	}
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+
 
 }
