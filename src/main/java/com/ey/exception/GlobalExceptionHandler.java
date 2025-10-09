@@ -20,6 +20,17 @@ public class GlobalExceptionHandler {
 
     // --- Custom Exceptions ---
 
+	  @ExceptionHandler(AccessDeniedException.class)
+
+	    public ResponseEntity<?> handleAccessDenied(AccessDeniedException ex) {
+
+	        return ResponseEntity
+
+	                .status(HttpStatus.FORBIDDEN)
+
+	                .body(Map.of("error", ex.getMessage()));
+
+	    }
     @ExceptionHandler(BadRequestException.class)
 
     public ResponseEntity<?> handleBadRequest(BadRequestException ex) {

@@ -20,5 +20,85 @@ public class InquiryResponseDTO {
 	private InquiryStatus status;
 	private Instant createdAt;
 	private List<PassengerDTO> passengers;
+	public Long getInquiryId() {
+		return inquiryId;
+	}
+	public void setInquiryId(Long inquiryId) {
+		this.inquiryId = inquiryId;
+	}
+	public Long getUserId() {
+		return userId;
+	}
+	public void setUserId(Long userId) {
+		this.userId = userId;
+	}
+	public Long getFlightId() {
+		return flightId;
+	}
+	public void setFlightId(Long flightId) {
+		this.flightId = flightId;
+	}
+	public String getBookingOptions() {
+		return bookingOptions;
+	}
+	public void setBookingOptions(String bookingOptions) {
+		this.bookingOptions = bookingOptions;
+	}
+	public LocalDate getDepartureDate() {
+		return departureDate;
+	}
+	public void setDepartureDate(LocalDate departureDate) {
+		this.departureDate = departureDate;
+	}
+	public LocalDate getReturnDate() {
+		return returnDate;
+	}
+	public void setReturnDate(LocalDate returnDate) {
+		this.returnDate = returnDate;
+	}
+	public int getPassengerCount() {
+		return passengerCount;
+	}
+	public void setPassengerCount(int passengerCount) {
+		this.passengerCount = passengerCount;
+	}
+	public String getContactNumber() {
+		return contactNumber;
+	}
+	public void setContactNumber(String contactNumber) {
+		this.contactNumber = contactNumber;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public String getPreferredContactTime() {
+		return preferredContactTime;
+	}
+	public void setPreferredContactTime(String preferredContactTime) {
+		this.preferredContactTime = preferredContactTime;
+	}
+	public InquiryStatus getStatus() {
+		return status;
+	}
+	public void setStatus(InquiryStatus status) {
+		this.status = status;
+	}
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+	public List<PassengerDTO> getPassengers() {
+		return passengers;
+	}
+	public void setPassengers(List<PassengerDTO> passengers) {
+		this.passengers = passengers;
+	}
+	
+	
 
 }
