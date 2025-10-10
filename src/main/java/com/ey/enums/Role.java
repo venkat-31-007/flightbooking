@@ -1,5 +1,5 @@
 package com.ey.enums;
 
 public enum Role {
-USER,ADMIN
+USER,ADMIN;
 }

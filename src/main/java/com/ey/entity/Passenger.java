@@ -15,83 +15,84 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="passengers")
+@Table(name = "passengers")
 public class Passenger {
-@Id
-@GeneratedValue(strategy=GenerationType.IDENTITY)
-private Long id;
-@ManyToOne(fetch=FetchType.LAZY,optional=false)
-@JoinColumn(name="inquiry_id")
-@JsonBackReference
-private Inquiry inquiry;
-private String name;
-private int age;
-@Enumerated(EnumType.STRING)
-private Gender gender;
-@ManyToOne(fetch=FetchType.LAZY,optional=true)
-@JoinColumn(name="booking_id",nullable=true)
-@JsonBackReference
-private Booking booking;
-public Passenger() {
-	super();
-}
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "inquiry_id")
+	@JsonBackReference(value = "inquiry-passenger")
+	private Inquiry inquiry;
+	private String name;
+	private int age;
+	@Enumerated(EnumType.STRING)
+	private Gender gender;
+	@ManyToOne(fetch = FetchType.LAZY, optional = true)
+	@JoinColumn(name = "booking_id", nullable = true)
+	@JsonBackReference
+	private Booking booking;
 
-public Passenger(Long id, Inquiry inquiry, String name, int age, Gender gender,Booking booking) {
-	super();
-	this.id = id;
-	this.inquiry = inquiry;
-	this.name = name;
-	this.age = age;
-	this.gender = gender;
-	this.booking=booking;
-}
+	public Passenger() {
+		super();
+	}
 
-public Long getId() {
-	return id;
-}
+	public Passenger(Long id, Inquiry inquiry, String name, int age, Gender gender, Booking booking) {
+		super();
+		this.id = id;
+		this.inquiry = inquiry;
+		this.name = name;
+		this.age = age;
+		this.gender = gender;
+		this.booking = booking;
+	}
 
-public void setId(Long id) {
-	this.id = id;
-}
+	public Long getId() {
+		return id;
+	}
 
-public Inquiry getInquiry() {
-	return inquiry;
-}
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-public void setInquiry(Inquiry inquiry) {
-	this.inquiry = inquiry;
-}
+	public Inquiry getInquiry() {
+		return inquiry;
+	}
 
-public String getName() {
-	return name;
-}
+	public void setInquiry(Inquiry inquiry) {
+		this.inquiry = inquiry;
+	}
 
-public void setName(String name) {
-	this.name = name;
-}
+	public String getName() {
+		return name;
+	}
 
-public int getAge() {
-	return age;
-}
+	public void setName(String name) {
+		this.name = name;
+	}
 
-public void setAge(int age) {
-	this.age = age;
-}
+	public int getAge() {
+		return age;
+	}
 
-public Gender getGender() {
-	return gender;
-}
+	public void setAge(int age) {
+		this.age = age;
+	}
 
-public void setGender(Gender gender) {
-	this.gender = gender;
-}
+	public Gender getGender() {
+		return gender;
+	}
 
-public Booking getBooking() {
-	return booking;
-}
+	public void setGender(Gender gender) {
+		this.gender = gender;
+	}
 
-public void setBooking(Booking booking) {
-	this.booking = booking;
-}
+	public Booking getBooking() {
+		return booking;
+	}
+
+	public void setBooking(Booking booking) {
+		this.booking = booking;
+	}
 
 }

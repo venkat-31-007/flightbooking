@@ -7,6 +7,8 @@ import java.util.List;
 
 import com.ey.enums.BookingOption;
 import com.ey.enums.InquiryStatus;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -32,18 +34,21 @@ public class Inquiry {
 	
 	@ManyToOne(fetch=FetchType.LAZY)
 	@JoinColumn(name = "user_Id", nullable = false)
+	@JsonIgnore
 	private User user;
 	
 	@ManyToOne(fetch=FetchType.LAZY)
 	@JoinColumn(name = "flight_Id", nullable = false)
+	@JsonBackReference(value="flight-inquiry")
+	//@JsonIgnore
 	private Flight flight;
 	
-	@OneToMany(mappedBy="inquiry",cascade=CascadeType.ALL,orphanRemoval=true)
-	@JsonManagedReference
+	@OneToMany(mappedBy="inquiry",cascade=CascadeType.ALL,orphanRemoval=true,fetch=FetchType.LAZY)
+	@JsonManagedReference(value="inquiry-passenger")
 	private List<Passenger> passengers=new ArrayList<>();
 	@Column(nullable = false)
 	@Enumerated(EnumType.STRING)
-	private BookingOption bookingType;
+	private BookingOption bookingOption;
 	@Column(nullable = false)
 	private String contactNumber;
 	@Column(nullable = false)
@@ -71,15 +76,16 @@ public class Inquiry {
 		super();
 	}
 
-	public Inquiry(Long inquiryId, User user, Flight flight, List<Passenger> passengers, BookingOption bookingType,
+
+	public Inquiry(Long inquiryId, User user, Flight flight, List<Passenger> passengers, BookingOption bookingOption,
 			String contactNumber, String email, String preferredContactTime, InquiryStatus status,
-			LocalDate departureDate, LocalDate returnDate, int passengerCount,Instant createdAt) {
+			LocalDate departureDate, LocalDate returnDate, int passengerCount, Instant createdAt) {
 		super();
 		this.inquiryId = inquiryId;
 		this.user = user;
 		this.flight = flight;
 		this.passengers = passengers;
-		this.bookingType = bookingType;
+		this.bookingOption = bookingOption;
 		this.contactNumber = contactNumber;
 		this.email = email;
 		this.preferredContactTime = preferredContactTime;
@@ -87,7 +93,7 @@ public class Inquiry {
 		this.departureDate = departureDate;
 		this.returnDate = returnDate;
 		this.passengerCount = passengerCount;
-		this.createdAt=createdAt;
+		this.createdAt = createdAt;
 	}
 	public Long getInquiryId() {
 		return inquiryId;
@@ -114,11 +120,11 @@ public class Inquiry {
 	public void setPassengers(List<Passenger> passengers) {
 		this.passengers = passengers;
 	}
-	public BookingOption getBookingType() {
-		return bookingType;
+	public BookingOption getBookingOption() {
+		return bookingOption;
 	}
-	public void setBookingType(BookingOption bookingType) {
-		this.bookingType = bookingType;
+	public void setBookingType(BookingOption bookingOption) {
+		this.bookingOption = bookingOption;
 	}
 	public String getContactNumber() {
 		return contactNumber;
