@@ -93,6 +93,14 @@ public class InquiryServiceImpl implements InquiryService {
         }
 
         inquiry.setDepartureDate(dto.getDepartureDate());
+        if(inquiry.getBookingOption()==BookingOption.ONE_WAY) {
+        	inquiry.setReturnDate(null);
+        }
+        else {
+        	if(dto.getReturnDate()==null) {
+        		throw new IllegalArgumentException("Return date is required for ROUND_TRIP or MULI_CITY bookings.");
+        	}
+        }
 
         inquiry.setReturnDate(dto.getReturnDate());
 
@@ -241,28 +249,29 @@ public class InquiryServiceImpl implements InquiryService {
     }
 
     // Delete (owner or admin)
- 
     @Override
-
     public void deleteInquiry(Long inquiryId, String email) {
-
         Inquiry inquiry = inquiryRepo.findById(inquiryId)
-
                 .orElseThrow(() -> new ResourceNotFoundException("Inquiry not found with id: " + inquiryId));
-
+     
+        // Get current authentication from SecurityContext
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+     
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+     
         String inquiryOwnerEmail = inquiry.getUser().getEmail();
-
-        System.out.println("Deleting inquiry " + inquiryId + " for user: " + email + ", owner: " + inquiryOwnerEmail);
-
-        if (!inquiryOwnerEmail.equals(email)) {
-
+     
+        // Allow if the requester is the owner OR has ROLE_ADMIN
+        if (!inquiryOwnerEmail.equalsIgnoreCase(email) && !isAdmin) {
             throw new AccessDeniedException("You cannot delete someone else's inquiry");
-
         }
-
+     
         inquiryRepo.delete(inquiry);
-
+        System.out.println("Inquiry " + inquiryId + " deleted successfully by " + email);
     }
+     
 
 
     /* ----------------- helper: convert entity -> DTO ----------------- */
