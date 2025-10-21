@@ -12,7 +12,7 @@ InquiryResponseDTO createInquiryWithPassengers(String email,InquiryRequestDTO dt
 InquiryResponseDTO addPassengerToInquiry(String email,Long inquiryId,List<PassengerDTO> passengers);
 List<InquiryResponseDTO> getInquiriesForUser(String email); 
 List<InquiryResponseDTO> getAllInquiries();
-InquiryResponseDTO updateInquiryStatus(Long inquiryId,String status,String email);
+InquiryResponseDTO updateInquiry(Long inquiryId, InquiryRequestDTO dto, String email);
 InquiryResponseDTO findByIdDTO(Long inquiryId);
 void deleteInquiry(Long inquiryId,String email);
 }

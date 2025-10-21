@@ -32,6 +32,7 @@ public class Booking {
 	@ManyToOne
 	@JoinColumn(name="flight_Id",nullable=false)
 	private Flight flight;
+	
 	@OneToMany(mappedBy="booking",cascade=CascadeType.ALL)
 	@JsonManagedReference
 	private List<Passenger> passengers=new ArrayList<>();
@@ -107,6 +108,9 @@ public class Booking {
 	public void setTotalPassengers(int totalPassengers) {
 		this.totalPassengers = totalPassengers;
 	}
+
+	
+	
 
 
 }

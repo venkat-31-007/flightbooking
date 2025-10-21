@@ -1,13 +1,15 @@
 package com.ey.service;
  
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
-
+ 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+ 
 import com.ey.Repository.BookingRepository;
 import com.ey.Repository.FlightRepository;
+import com.ey.Repository.InquiryRepository;
 import com.ey.Repository.PassengerRepository;
 import com.ey.Repository.UserRepository;
 import com.ey.dto.BookingRequestDTO;
@@ -15,6 +17,7 @@ import com.ey.dto.BookingResponseDTO;
 import com.ey.dto.PassengerDTO;
 import com.ey.entity.Booking;
 import com.ey.entity.Flight;
+import com.ey.entity.Inquiry;
 import com.ey.entity.Passenger;
 import com.ey.entity.User;
 import com.ey.enums.Gender;
@@ -28,36 +31,49 @@ public class BookingServiceImpl implements BookingService {
     private final FlightRepository flightRepo;
     private final UserRepository userRepo;
     private final PassengerRepository passengerRepo;
+    private final InquiryRepository inquiryRepo;
  
     public BookingServiceImpl(BookingRepository bookingRepo,
                               FlightRepository flightRepo,
                               UserRepository userRepo,
-                              PassengerRepository passengerRepo) {
+                              PassengerRepository passengerRepo,
+                              InquiryRepository inquiryRepo) {
         this.bookingRepo = bookingRepo;
         this.flightRepo = flightRepo;
         this.userRepo = userRepo;
         this.passengerRepo = passengerRepo;
+        this.inquiryRepo = inquiryRepo;
     }
  
     @Override
     public BookingResponseDTO createBooking(String username, BookingRequestDTO dto) {
-        User user = userRepo.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        // ✅ Use email (username) to find user
+        User user = userRepo.findByEmail(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
  
         Flight flight = flightRepo.findById(dto.getFlightId())
-                .orElseThrow(() -> new ResourceNotFoundException("Flight not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Flight not found with id: " + dto.getFlightId()));
+ 
+        // ✅ If linked to an inquiry, ensure it’s confirmed
+        if (dto.getInquiryId() != null) {
+            Inquiry inquiry = inquiryRepo.findById(dto.getInquiryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Inquiry not found with id: " + dto.getInquiryId()));
+            if (!inquiry.getStatus().name().equalsIgnoreCase("CONFIRMED")) {
+                throw new IllegalStateException("Cannot book flight unless inquiry is CONFIRMED.");
+            }
+        }
  
         Booking booking = new Booking();
         booking.setUser(user);
         booking.setFlight(flight);
-        booking.setBookingDate(dto.getBookingDate());
-        booking.setTotalPassengers(dto.getTotalPassengers().size());
-        booking.setTotalAmount(flight.getPrice() * dto.getTotalPassengers().size());
+        booking.setBookingDate(dto.getBookingDate() != null ? dto.getBookingDate() : LocalDate.now());
+        int passengerCount = dto.getPassengers() != null ? dto.getPassengers().size() : 0;
+        booking.setTotalPassengers(passengerCount);
+        booking.setTotalAmount(flight.getPrice() * passengerCount);
  
-        // Save booking first to generate ID
         bookingRepo.save(booking);
  
-        // Add passengers
+        // ✅ Save passengers
         if (dto.getPassengers() != null) {
             List<Passenger> passengers = dto.getPassengers().stream().map(pdto -> {
                 Passenger p = new Passenger();
@@ -77,8 +93,8 @@ public class BookingServiceImpl implements BookingService {
  
     @Override
     public List<BookingResponseDTO> getBookingsByUser(String username) {
-        User user = userRepo.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userRepo.findByEmail(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + username));
  
         return bookingRepo.findByUser(user)
                 .stream()
@@ -89,9 +105,9 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public BookingResponseDTO getBookingById(Long bookingId, String username) {
         Booking booking = bookingRepo.findById(bookingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found with id: " + bookingId));
  
-        if (!booking.getUser().getUsername().equals(username)) {
+        if (!booking.getUser().getEmail().equalsIgnoreCase(username)) {
             throw new RuntimeException("Access Denied: You cannot access others' bookings");
         }
  
@@ -108,16 +124,15 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public void deleteBooking(Long bookingId, String username) {
         Booking booking = bookingRepo.findById(bookingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found with id: " + bookingId));
  
-        if (!booking.getUser().getUsername().equals(username)) {
+        if (!booking.getUser().getEmail().equalsIgnoreCase(username)) {
             throw new RuntimeException("Access Denied: You cannot delete others' bookings");
         }
  
         bookingRepo.delete(booking);
     }
  
-    // Helper method to map Entity -> DTO
     private BookingResponseDTO mapToDTO(Booking booking) {
         BookingResponseDTO dto = new BookingResponseDTO();
         dto.setBookingId(booking.getBookingId());

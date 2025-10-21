@@ -2,26 +2,36 @@ package com.ey.controller;
  
 import java.security.Principal;
 import java.util.List;
- 
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
- 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.ey.dto.InquiryRequestDTO;
 import com.ey.dto.InquiryResponseDTO;
 import com.ey.dto.PassengerDTO;
 import com.ey.service.InquiryServiceImpl;
- 
+
 import jakarta.validation.Valid;
  
 @RestController
 @RequestMapping("/api/inquiries")
 @Validated
 public class InquiryController {
- 
+ private static final Logger log=LoggerFactory.getLogger(InquiryController.class);
     @Autowired
     private InquiryServiceImpl inquiryService; // (You can switch to interface later)
  
@@ -61,7 +71,9 @@ public class InquiryController {
         List<InquiryResponseDTO> list = inquiryService.getInquiriesForUser(email);
         return ResponseEntity.ok(list);
     }
- 
+   
+     
+     
     /** ✅ Get inquiry by ID */
     @GetMapping("/{inquiryId}")
     public ResponseEntity<InquiryResponseDTO> getOne(@PathVariable Long inquiryId) {
@@ -76,15 +88,17 @@ public class InquiryController {
     }
  
     /** ✅ Update inquiry status */
-    @PutMapping("/{inquiryId}/status")
-    public ResponseEntity<InquiryResponseDTO> updateStatus(
+    @PutMapping("/{inquiryId}")
+    public ResponseEntity<InquiryResponseDTO> updateInquiry(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long inquiryId,
-            @RequestParam String status) {
- 
-        InquiryResponseDTO updated = inquiryService.updateInquiryStatus(inquiryId, status, userDetails.getUsername());
+            @Valid @RequestBody InquiryRequestDTO dto) {
+     
+        String email = userDetails.getUsername();
+        InquiryResponseDTO updated = inquiryService.updateInquiry(inquiryId, dto, email);
         return ResponseEntity.ok(updated);
     }
+     
  
     /** ✅ Delete inquiry (owner or admin) */
     @DeleteMapping("/{inquiryId}")

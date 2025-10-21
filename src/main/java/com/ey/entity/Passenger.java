@@ -20,7 +20,7 @@ public class Passenger {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@ManyToOne(fetch = FetchType.LAZY, optional = true)
 	@JoinColumn(name = "inquiry_id")
 	@JsonBackReference(value = "inquiry-passenger")
 	private Inquiry inquiry;

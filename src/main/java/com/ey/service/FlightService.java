@@ -16,5 +16,6 @@ public interface FlightService {
 	Flight getFlightById(Long flightId);
 	
 	void updateFlight(Long flightId,FlightDTO flightDTO);
+	List<Flight> getAllFlights();
 
 }

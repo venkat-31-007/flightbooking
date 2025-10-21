@@ -1,6 +1,8 @@
 package com.ey.controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ey.dto.FlightDTO;
 import com.ey.entity.Flight;
 import com.ey.service.FlightService;
+
 
 @RestController
 @RequestMapping("/api/flights")
@@ -47,11 +50,25 @@ public ResponseEntity<String> updateFlight(@PathVariable Long flightId,@RequestB
 }
 
 @GetMapping("/search")
-public ResponseEntity<List<Flight>> searchFlights(@RequestParam String from,
-		@RequestParam String to,@RequestParam String date,@RequestParam int passengers){
-	List<Flight> result=flightService.searchFlight(from, to, date, passengers);
-			return ResponseEntity.ok(result);
-	
+public ResponseEntity<List<Flight>> searchFlights(
+        @RequestParam(required = false) String from,
+        @RequestParam(required = false) String to,
+        @RequestParam(required = false) String date,
+        @RequestParam(required = false, defaultValue = "1") int passengers,
+        @RequestParam(required = false, defaultValue = "false") boolean includePast) {
+
+    List<Flight> result = flightService.searchFlight(from, to, date, passengers);
+
+    if (includePast) {
+        return ResponseEntity.ok(result);
+    }
+
+    LocalDateTime now = LocalDateTime.now();
+    List<Flight> future = result.stream()
+            .filter(f -> f.getDepartureTime() != null && f.getDepartureTime().isAfter(now))
+            .collect(Collectors.toList());
+
+    return ResponseEntity.ok(future);
 }
 @GetMapping("/{flightId}")
 public ResponseEntity<Flight> getFlightById(@PathVariable Long flightId){
@@ -63,5 +80,16 @@ public ResponseEntity<Flight> getFlightById(@PathVariable Long flightId){
 }
 
 
-
+@GetMapping
+public ResponseEntity<List<Flight>> getAllFlights(@RequestParam(required = false, defaultValue = "false") boolean includePast) {
+    List<Flight> flights = flightService.getAllFlights();
+    if (includePast) {
+        return ResponseEntity.ok(flights);
+    }
+    LocalDateTime now = LocalDateTime.now();
+    List<Flight> future = flights.stream()
+            .filter(f -> f.getDepartureTime() != null && f.getDepartureTime().isAfter(now))
+            .collect(Collectors.toList());
+    return ResponseEntity.ok(future);
+}	
 }

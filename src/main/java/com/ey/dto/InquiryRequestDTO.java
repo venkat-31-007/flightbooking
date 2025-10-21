@@ -3,6 +3,7 @@ package com.ey.dto;
 import java.time.LocalDate;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 public class InquiryRequestDTO {
@@ -22,7 +23,7 @@ public class InquiryRequestDTO {
 	@Email(message="Invalid Email format")
 	private String email;
 	private String preferredContactTime;
-	private List<PassengerDTO> passengers;
+	private @Valid List<PassengerDTO> passengers;
 
 	public boolean isReturnDateValid() {
 		if(bookingOptions==null)
@@ -96,13 +97,12 @@ public class InquiryRequestDTO {
 	public void setPreferredContactTime(String preferredContactTime) {
 		this.preferredContactTime = preferredContactTime;
 	}
-
 	public List<PassengerDTO> getPassengers() {
 		return passengers;
 	}
-
 	public void setPassengers(List<PassengerDTO> passengers) {
 		this.passengers = passengers;
 	}
 
+	
 }
